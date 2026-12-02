@@ -95,6 +95,13 @@ The test: Every changed line should trace directly to the user's request.
 
 - Keep notes short; update docs when behavior/API changes (no ship w/o docs).
 
+## Interfaces
+
+- Use semver versioning for interfaces that are exposed separately deployed clients, both internal
+  and external
+- Breaking changes to a versioned interface should get a major version bump, otherwise a minor
+  version bump will do.
+
 ## Git Commits & PRs
 
 - **The human decides what becomes a commit.** Not every finished piece of work is its own commit,
