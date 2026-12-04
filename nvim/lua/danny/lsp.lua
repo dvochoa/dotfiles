@@ -47,6 +47,9 @@ vim.lsp.config.omnisharp = {
   cmd = {
     'arch', '-arm64', 'dotnet',
     vim.fn.expand('~/.local/share/nvim/mason/packages/omnisharp/libexec/OmniSharp.dll'),
+    '-z', '--hostPID', tostring(vim.fn.getpid()),
+    'DotNet:enablePackageRestore=false', '--encoding', 'utf-8', '--languageserver',
+    'FormattingOptions:EnableEditorConfigSupport=true',
   },
 }
 
