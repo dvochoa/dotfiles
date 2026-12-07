@@ -110,7 +110,7 @@ The test: Every changed line should trace directly to the user's request.
 - **Never run `git commit`, `git push`, `git rebase`, or open a PR unless asked directly, in that
   message.** Not because a task looks done, not because a project's definition of done lists it,
   not because you were asked to commit something earlier in the session. "Commit this", "ship it",
-  or `/ship` is the ask — a finished task is not. When in doubt, stop, and say the work is ready.
+  or `/ship-do` is the ask — a finished task is not. When in doubt, stop, and say the work is ready.
 - **PRs open in draft state.** When asked to open a PR, it should always be opened in Draft state.
   The human decides when a PR is ready for review.
 - When updating PR descriptions, always read the description first and make updates to that,
