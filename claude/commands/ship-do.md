@@ -1,1 +1,1 @@
-../../agents/workflows/ship.md
+../../agents/workflows/ship-do.md
