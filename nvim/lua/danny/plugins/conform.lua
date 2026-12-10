@@ -5,6 +5,7 @@ return {
   opts = {
     formatters_by_ft = {
       -- Conform will run the first available formatter
+      cs = { "clang_format" },
       javascript = { "prettierd", "prettier", stop_after_first = true },
       typescript = { "prettierd", "prettier", stop_after_first = true },
       json = { "prettierd", "prettier", stop_after_first = true },
@@ -17,7 +18,8 @@ return {
     -- thriftls's formatter rewrites indent/alignment, so skip thrift.
     format_on_save = function(bufnr)
       if vim.bo[bufnr].filetype == "thrift" then return end
-      return { timeout_ms = 500, lsp_format = "fallback" }
+      local lsp_format = vim.bo[bufnr].filetype == "cs" and "never" or "fallback"
+      return { timeout_ms = 500, lsp_format = lsp_format }
     end,
   }
 }

@@ -94,6 +94,7 @@ The test: Every changed line should trace directly to the user's request.
 ## Docs
 
 - Keep notes short; update docs when behavior/API changes (no ship w/o docs).
+- Never update docs other than AGENTS.md unless explicitly told to.
 
 ## Interfaces
 

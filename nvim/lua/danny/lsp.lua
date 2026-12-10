@@ -102,7 +102,9 @@ vim.lsp.config.ts_ls = {
 vim.lsp.config.harper_ls = {
   -- Harper only parses shell comments under VS Code's 'shellscript' id, not nvim's 'sh'
   get_language_id = function(_, filetype)
-    return filetype == 'sh' and 'shellscript' or filetype
+    if filetype == 'sh' then return 'shellscript' end
+    if filetype == 'cs' then return 'csharp' end
+    return filetype
   end,
   -- Underline-only: typos shouldn't shout as loud as real errors
   on_attach = function(client)
@@ -243,7 +245,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
     vim.keymap.set('i', '<C-h>', vim.lsp.buf.signature_help, opts)                      -- Show method signature
 
     vim.keymap.set('n', '<leader>f', function()
-      vim.lsp.buf.format({ async = true })
+      local lsp_format = vim.bo.filetype == "cs" and "never" or "fallback"
+      require("conform").format({ async = true, lsp_format = lsp_format })
     end, opts) -- Format file
   end,
 })
