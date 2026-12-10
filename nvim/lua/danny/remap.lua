@@ -104,6 +104,7 @@ local visual_mappings = {
 
     { "gg",      "ggzz",             desc = "Move to top of file" },
     { "G",       "Gzz",              desc = "Move to end of file" },
+    { "%",       "%zz",              desc = "Jump to matching pair" },
   },
 }
 

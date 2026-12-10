@@ -55,14 +55,10 @@ The test: Every changed line should trace directly to the user's request.
 - Keep files <~500 LOC; split/refactor as needed.
 - New deps: quick health check (recent releases/commits, adoption).
 - Web: search early; quote exact errors; prefer sources from within the last 2 years
-- Shell: ONE logical action per Bash call. Do NOT bundle multiple commands into a single call —
-  this
-  means no `&&`/`||`/`;` chains, no newline-joined sequences, and no `echo "=== label ==="`
-  headers used to glue several `grep`/`ls`/`find`/`cat` inspections into one call for tidy output.
-  Chaining is only acceptable for genuinely dependent steps that must share one shell (e.g.
-  `cd x && build`). For
-  several independent read-only checks, emit each as its OWN Bash call (send them in parallel in one
-  message) so individually pre-approved commands skip the approval prompt and we move faster.
+- Shell: one logical action per Bash call, so individually pre-approved commands skip the approval
+  prompt. No `&&`/`||`/`;` chains, newline-joined sequences, or `echo "=== label ==="` headers
+  gluing several inspections together. Chain only genuinely dependent steps that must share one
+  shell (e.g. `cd x && build`). Send independent read-only checks as parallel Bash calls.
 - Plan `.md` files: always write to `.agents/plans/` in the active project, never to `~/.agents/`.
 - Markdown files: wrap prose lines at 100 characters; leave code blocks unwrapped.
 
@@ -83,7 +79,7 @@ The test: Every changed line should trace directly to the user's request.
 
 ## Screenshots
 
-- Pick newest PNG or JPG in `~/Desktop` or `~/Desktop`.
+- Pick newest PNG or JPG in `~/Desktop`.
 - Verify it’s the right UI (ignore filename).
 
 ## Imports
@@ -110,7 +106,7 @@ The test: Every changed line should trace directly to the user's request.
 - **Never run `git commit`, `git push`, `git rebase`, or open a PR unless asked directly, in that
   message.** Not because a task looks done, not because a project's definition of done lists it,
   not because you were asked to commit something earlier in the session. "Commit this", "ship it",
-  or `/ship` is the ask — a finished task is not. When in doubt, stop, and say the work is ready.
+  or `/ship-do` is the ask — a finished task is not. When in doubt, stop, and say the work is ready.
 - **PRs open in draft state.** When asked to open a PR, it should always be opened in Draft state.
   The human decides when a PR is ready for review.
 - When updating PR descriptions, always read the description first and make updates to that,
@@ -126,7 +122,8 @@ unprompted.
 
 ## Frontend Design
 
-- Avoid “AI slop” UI. Be opinionated + distinctive.
+- Be opinionated + distinctive. Avoid the stock defaults: cream backgrounds, italic accent words
+  in headlines, numbered "01/02/03" section labels, monospace labels, pill-shaped buttons.
 - Unless starting from scratch, keep design consistent with the existing aesthetic.
 - Typography: pick a real font; avoid Inter/Roboto/Arial/system defaults.
 - Theme: commit to a palette; use CSS vars; bold accents > timid gradients.
