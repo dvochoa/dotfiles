@@ -51,7 +51,64 @@ vim.lsp.config.omnisharp = {
     'DotNet:enablePackageRestore=false', '--encoding', 'utf-8', '--languageserver',
     'FormattingOptions:EnableEditorConfigSupport=true',
   },
+  on_init = function(client)
+    -- OmniSharp requires the inlay-hint range to end on an existing line.
+    local request = client.request
+    client.request = function(self, method, params, handler, bufnr)
+      if method == 'textDocument/inlayHint' and params and params.range then
+        bufnr = (bufnr == nil or bufnr == 0) and vim.api.nvim_get_current_buf() or bufnr
+        local line_count = vim.api.nvim_buf_line_count(bufnr)
+        if params.range['end'].line >= line_count then
+          local last_line = vim.api.nvim_buf_get_lines(bufnr, line_count - 1, line_count, true)[1]
+          params = vim.deepcopy(params)
+          params.range['end'] = { line = line_count - 1, character = vim.str_utfindex(last_line, self.offset_encoding) }
+        end
+      end
+      return request(self, method, params, handler, bufnr)
+    end
+  end,
 }
+
+-- Pause OmniSharp hints while its workspace catches up to a reloaded buffer.
+local reload_group = vim.api.nvim_create_augroup("OmniSharpReload", { clear = true })
+local paused_hints = {}
+vim.api.nvim_create_autocmd("BufReadPre", {
+  group = reload_group,
+  callback = function(ev)
+    local filter = { bufnr = ev.buf }
+    if #vim.lsp.get_clients({ bufnr = ev.buf, name = "omnisharp" }) > 0
+      and vim.lsp.inlay_hint.is_enabled(filter) then
+      paused_hints[ev.buf] = paused_hints[ev.buf] or {}
+      vim.lsp.inlay_hint.enable(false, filter)
+    end
+  end,
+})
+
+vim.api.nvim_create_autocmd("BufReadPost", {
+  group = reload_group,
+  callback = function(ev)
+    -- Repeated reloads extend the pause until the final reload settles.
+    local pending = paused_hints[ev.buf]
+    if pending then
+      pending.generation = (pending.generation or 0) + 1
+    end
+    local generation = pending and pending.generation
+    vim.defer_fn(function()
+      if not vim.api.nvim_buf_is_valid(ev.buf) then
+        paused_hints[ev.buf] = nil
+        return
+      end
+      if pending and paused_hints[ev.buf] == pending and pending.generation == generation then
+        paused_hints[ev.buf] = nil
+        vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
+      end
+      if #vim.lsp.get_clients({ bufnr = ev.buf, name = "omnisharp" }) > 0 then
+        vim.lsp.semantic_tokens.force_refresh(ev.buf)
+      end
+    -- Increase this delay if OmniSharp errors recur; a longer delay may make colors lag.
+    end, 50)
+  end,
+})
 
 -- Configure lua_ls with Neovim-specific settings
 vim.lsp.config.lua_ls = {
