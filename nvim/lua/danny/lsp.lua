@@ -51,7 +51,36 @@ vim.lsp.config.omnisharp = {
     'DotNet:enablePackageRestore=false', '--encoding', 'utf-8', '--languageserver',
     'FormattingOptions:EnableEditorConfigSupport=true',
   },
+  on_init = function(client)
+    -- OmniSharp requires the inlay-hint range to end on an existing line.
+    local request = client.request
+    client.request = function(self, method, params, handler, bufnr)
+      if method == 'textDocument/inlayHint' and params and params.range then
+        bufnr = (bufnr == nil or bufnr == 0) and vim.api.nvim_get_current_buf() or bufnr
+        local line_count = vim.api.nvim_buf_line_count(bufnr)
+        if params.range['end'].line >= line_count then
+          local last_line = vim.api.nvim_buf_get_lines(bufnr, line_count - 1, line_count, true)[1]
+          params = vim.deepcopy(params)
+          params.range['end'] = { line = line_count - 1, character = vim.str_utfindex(last_line, self.offset_encoding) }
+        end
+      end
+      return request(self, method, params, handler, bufnr)
+    end
+  end,
 }
+
+-- Refresh OmniSharp semantic colors after an external file reload.
+vim.api.nvim_create_autocmd('FileChangedShellPost', {
+  group = vim.api.nvim_create_augroup('OmniSharpReload', { clear = true }),
+  callback = function(ev)
+    -- Give OmniSharp time to process the reopened document before refreshing.
+    vim.defer_fn(function()
+      if vim.api.nvim_buf_is_valid(ev.buf) and #vim.lsp.get_clients({ bufnr = ev.buf, name = 'omnisharp' }) > 0 then
+        vim.lsp.semantic_tokens.force_refresh(ev.buf)
+      end
+    end, 500)
+  end,
+})
 
 -- Configure lua_ls with Neovim-specific settings
 vim.lsp.config.lua_ls = {
