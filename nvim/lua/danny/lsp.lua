@@ -69,16 +69,44 @@ vim.lsp.config.omnisharp = {
   end,
 }
 
--- Refresh OmniSharp semantic colors after an external file reload.
-vim.api.nvim_create_autocmd('FileChangedShellPost', {
-  group = vim.api.nvim_create_augroup('OmniSharpReload', { clear = true }),
+-- Pause OmniSharp hints while its workspace catches up to a reloaded buffer.
+local reload_group = vim.api.nvim_create_augroup("OmniSharpReload", { clear = true })
+local paused_hints = {}
+vim.api.nvim_create_autocmd("BufReadPre", {
+  group = reload_group,
   callback = function(ev)
-    -- Give OmniSharp time to process the reopened document before refreshing.
+    local filter = { bufnr = ev.buf }
+    if #vim.lsp.get_clients({ bufnr = ev.buf, name = "omnisharp" }) > 0
+      and vim.lsp.inlay_hint.is_enabled(filter) then
+      paused_hints[ev.buf] = paused_hints[ev.buf] or {}
+      vim.lsp.inlay_hint.enable(false, filter)
+    end
+  end,
+})
+
+vim.api.nvim_create_autocmd("BufReadPost", {
+  group = reload_group,
+  callback = function(ev)
+    -- Repeated reloads extend the pause until the final reload settles.
+    local pending = paused_hints[ev.buf]
+    if pending then
+      pending.generation = (pending.generation or 0) + 1
+    end
+    local generation = pending and pending.generation
     vim.defer_fn(function()
-      if vim.api.nvim_buf_is_valid(ev.buf) and #vim.lsp.get_clients({ bufnr = ev.buf, name = 'omnisharp' }) > 0 then
+      if not vim.api.nvim_buf_is_valid(ev.buf) then
+        paused_hints[ev.buf] = nil
+        return
+      end
+      if pending and paused_hints[ev.buf] == pending and pending.generation == generation then
+        paused_hints[ev.buf] = nil
+        vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf })
+      end
+      if #vim.lsp.get_clients({ bufnr = ev.buf, name = "omnisharp" }) > 0 then
         vim.lsp.semantic_tokens.force_refresh(ev.buf)
       end
-    end, 500)
+    -- Increase this delay if OmniSharp errors recur; a longer delay may make colors lag.
+    end, 50)
   end,
 })
 
