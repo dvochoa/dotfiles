@@ -28,11 +28,14 @@ return {
       "zsh",
     })
 
-    -- Enable highlight & indent on any buffer that has a parser.
+    -- Use Tree-sitter indentation only for languages with indentation queries
     vim.api.nvim_create_autocmd("FileType", {
       callback = function()
         pcall(vim.treesitter.start)
-        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        local language = vim.treesitter.language.get_lang(vim.bo.filetype)
+        if language and vim.treesitter.query.get(language, "indents") then
+          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
       end,
     })
   end,
