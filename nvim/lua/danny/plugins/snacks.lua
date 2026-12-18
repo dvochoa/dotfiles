@@ -1,4 +1,4 @@
--- Image previews via the kitty graphics protocol (Ghostty supports it). `:e foo.png` shows the image.
+-- Image previews via the kitty graphics protocol (Ghostty supports it).
 -- Non-PNG formats need ImageMagick. Debug with `:checkhealth snacks`.
 return {
   "folke/snacks.nvim",
