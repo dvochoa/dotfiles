@@ -1,5 +1,5 @@
 onboarding = false
-# herdr config — mapped from ~/dotfiles/.tmux.conf
+# herdr config
 # Reference: `herdr --default-config` prints the full annotated template.
 
 [keys]
@@ -47,7 +47,7 @@ directory = "~/worktrees"
 [ui]
 mouse_capture = true
 
-# tmux-yank equivalent: mouse selection goes straight to the system clipboard
+# Mouse selection goes straight to the system clipboard
 copy_on_select = true
 
 prompt_new_tab_name       = true

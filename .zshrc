@@ -63,19 +63,6 @@ vif() {
   fi
 }
 
-# Start a new tmux session with a prompted name (mirrors <leader>C behavior)
-tmux() {
-  if [[ $# -eq 0 ]]; then
-    echo -n "Session name: "
-    read session_name
-    echo -n "Window name: "
-    read window_name
-    command tmux new -s "${session_name:-default}" -n "${window_name:-main}"
-  else
-    command tmux "$@"
-  fi
-}
-
 # Make and then cd into a directory
 mkcd() {
   \mkdir -p "$1"
