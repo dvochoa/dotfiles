@@ -6,5 +6,10 @@ return {
   lazy = false,
   opts = {
     image = { enabled = true },
+    -- Disables treesitter/LSP/etc. on huge files so nvim doesn't freeze
+    bigfile = { enabled = true },
+  },
+  keys = {
+    { "<leader>go", function() Snacks.gitbrowse() end, mode = { "n", "x" }, desc = "Open in GitHub" },
   },
 }
