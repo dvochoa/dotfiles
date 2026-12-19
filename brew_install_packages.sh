@@ -5,7 +5,7 @@ set -euo pipefail
 
 # List of Homebrew formulae to install
 packages=(
-  bat coursier fd fzf gh git herdr imagemagick lazygit maccy neovim node ripgrep tmux tree-sitter-cli uv zsh-syntax-highlighting
+  bat coursier fd fzf gh git herdr imagemagick lazygit maccy neovim node ripgrep tree-sitter-cli uv zsh-syntax-highlighting
 )
 
 # List of Homebrew casks to install
